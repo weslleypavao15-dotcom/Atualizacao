@@ -151,9 +151,11 @@ export function Alunos() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">Plano</label>
-                <div className="w-full px-4 py-2 bg-gray-100 border border-gray-300 rounded-md text-gray-900 cursor-not-allowed">
-                  Plano Mensal – R$ 100,00
-                </div>
+                <select className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none bg-white text-black">
+                  <option value="Plano Mensal – R$ 100,00">Plano Mensal – R$ 100,00</option>
+                  {/* <option value="Plano Trimestral – R$ 270,00">Plano Trimestral – R$ 270,00</option> */}
+                  {/* <option value="Plano Anual – R$ 960,00">Plano Anual – R$ 960,00</option> */}
+                </select>
               </div>
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">Forma de Pagamento</label>
