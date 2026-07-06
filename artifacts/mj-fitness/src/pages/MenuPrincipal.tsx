@@ -17,6 +17,7 @@ export function MenuPrincipal() {
     cpf: '',
     phone: '',
     enrollmentDate: getTodayISO(),
+    plan: 'Plano Mensal – R$ 100,00' as "Plano Mensal – R$ 100,00",
     paymentMethod: '💠 Pix' as PaymentMethod,
   });
 
@@ -35,7 +36,7 @@ export function MenuPrincipal() {
         cpf: formData.cpf,
         phone: formData.phone,
         enrollmentDate: formData.enrollmentDate,
-        plan: 'Plano Mensal – R$ 100,00',
+        plan: formData.plan,
       },
       formData.paymentMethod
     );
@@ -44,6 +45,7 @@ export function MenuPrincipal() {
       cpf: '',
       phone: '',
       enrollmentDate: getTodayISO(),
+      plan: 'Plano Mensal – R$ 100,00',
       paymentMethod: '💠 Pix',
     });
     setIsConfirmModalOpen(false);
@@ -141,9 +143,20 @@ export function MenuPrincipal() {
 
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Plano</label>
-              <div className="w-full px-4 py-2 bg-gray-200 border border-gray-300 rounded-md text-gray-900 cursor-not-allowed">
-                Plano Mensal – R$ 100,00
-              </div>
+              {/*
+                PLANOS DISPONÍVEIS: para adicionar novos planos no futuro,
+                basta descomentar (ou copiar) uma linha <option> abaixo
+                e adicionar o valor correspondente ao tipo Student em types/index.ts.
+              */}
+              <select
+                value={formData.plan}
+                onChange={(e) => setFormData({ ...formData, plan: e.target.value as typeof formData.plan })}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none bg-white text-black"
+              >
+                <option value="Plano Mensal – R$ 100,00">Plano Mensal – R$ 100,00</option>
+                {/* <option value="Plano Trimestral – R$ 270,00">Plano Trimestral – R$ 270,00</option> */}
+                {/* <option value="Plano Anual – R$ 960,00">Plano Anual – R$ 960,00</option> */}
+              </select>
             </div>
 
             <div className="space-y-2">

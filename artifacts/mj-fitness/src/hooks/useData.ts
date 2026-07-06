@@ -11,7 +11,7 @@ function addOneMonth(dateString: string): string {
   return date.toISOString().split('T')[0];
 }
 
-// Mapeia linha snake_case do Supabase → tipo Student (camelCase)
+// Mapeia linha do Supabase → tipo Student (camelCase)
 // Colunas na tabela students: id, nome, cpf, telefone, plano, data_matricula, data_vencimento
 function rowToStudent(row: Record<string, unknown>): Student {
   const dueDate = row.data_vencimento as string;
@@ -53,13 +53,13 @@ export function useData() {
     ]);
 
     if (studentsRes.error) {
-      alert('Erro ao carregar alunos: ' + studentsRes.error.message);
+      showToast('Erro ao carregar alunos: ' + studentsRes.error.message, 'error');
     } else {
       setStudents((studentsRes.data ?? []).map(rowToStudent));
     }
 
     if (transactionsRes.error) {
-      alert('Erro ao carregar pagamentos: ' + transactionsRes.error.message);
+      showToast('Erro ao carregar pagamentos: ' + transactionsRes.error.message, 'error');
     } else {
       setTransactions((transactionsRes.data ?? []).map(rowToTransaction));
     }
@@ -92,12 +92,11 @@ export function useData() {
       .single();
 
     if (error || !newStudent) {
-      alert('Erro do Banco: ' + (error?.message ?? 'Resposta vazia do servidor'));
-      showToast('Erro ao cadastrar aluno.');
+      showToast('Erro ao cadastrar aluno: ' + (error?.message ?? 'resposta vazia'), 'error');
       return;
     }
 
-    await supabase.from('transactions').insert({
+    const { error: txError } = await supabase.from('transactions').insert({
       student_id: newStudent.id,
       student_name: newStudent.nome,
       valor: 100,
@@ -105,11 +104,16 @@ export function useData() {
       data_pagamento: newStudent.data_matricula,
     });
 
+    if (txError) {
+      showToast('Aluno cadastrado, mas erro ao registrar pagamento: ' + txError.message, 'error');
+    } else {
+      showToast('Aluno cadastrado com sucesso!', 'success');
+    }
+
     await fetchData();
-    showToast('Aluno cadastrado com sucesso!');
   };
 
-  // UPDATE data_vencimento do aluno + INSERT transação de renovação
+  // UPDATE data_vencimento + INSERT transação de renovação
   const renewStudent = async (
     studentId: string,
     paymentMethod: PaymentMethod
@@ -125,12 +129,11 @@ export function useData() {
       .eq('id', studentId);
 
     if (updateError) {
-      alert('Erro do Banco: ' + updateError.message);
-      showToast('Erro ao renovar assinatura.');
+      showToast('Erro ao renovar assinatura: ' + updateError.message, 'error');
       return;
     }
 
-    await supabase.from('transactions').insert({
+    const { error: txError } = await supabase.from('transactions').insert({
       student_id: studentId,
       student_name: student.name,
       valor: 100,
@@ -138,33 +141,42 @@ export function useData() {
       data_pagamento: getTodayISO(),
     });
 
+    if (txError) {
+      showToast('Mensalidade renovada, mas erro ao registrar pagamento: ' + txError.message, 'error');
+    } else {
+      showToast('Assinatura renovada com sucesso!', 'success');
+    }
+
     await fetchData();
-    showToast('Assinatura renovada com sucesso!');
   };
 
-  // DELETE aluno (as transações são apagadas em cascata pelo Supabase se ON DELETE CASCADE)
+  // DELETE aluno (transações apagadas em cascata via ON DELETE CASCADE)
   const deleteStudent = async (studentId: string): Promise<void> => {
+    // Apaga transações manualmente caso ON DELETE CASCADE não esteja ativo
     await supabase.from('transactions').delete().eq('student_id', studentId);
+
     const { error } = await supabase.from('students').delete().eq('id', studentId);
+
     if (error) {
-      alert('Erro do Banco: ' + error.message);
-      showToast('Erro ao remover aluno.');
+      showToast('Erro ao remover aluno: ' + error.message, 'error');
       return;
     }
+
+    showToast('Aluno removido com sucesso!', 'success');
     await fetchData();
-    showToast('Aluno removido com sucesso!');
   };
 
   // DELETE transação individual
   const deleteTransaction = async (transactionId: string): Promise<void> => {
     const { error } = await supabase.from('transactions').delete().eq('id', transactionId);
+
     if (error) {
-      alert('Erro do Banco: ' + error.message);
-      showToast('Erro ao apagar pagamento.');
+      showToast('Erro ao apagar pagamento: ' + error.message, 'error');
       return;
     }
+
+    showToast('Registro de pagamento apagado com sucesso!', 'success');
     await fetchData();
-    showToast('Registro de pagamento apagado com sucesso!');
   };
 
   return {
