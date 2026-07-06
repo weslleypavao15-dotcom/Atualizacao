@@ -86,6 +86,7 @@ export function useData() {
       .single();
 
     if (error || !newStudent) {
+      alert('Erro do Banco: ' + (error?.message ?? 'Resposta vazia do servidor'));
       showToast('Erro ao cadastrar aluno.');
       return;
     }
