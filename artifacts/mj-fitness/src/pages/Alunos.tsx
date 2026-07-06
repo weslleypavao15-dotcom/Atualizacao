@@ -9,18 +9,16 @@ export function Alunos() {
   const { students, renewStudent, deleteStudent } = useData();
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Modals state
   const [renewModalOpen, setRenewModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('💠 Pix');
-
-  // Multi-step renew state
   const [renewStep, setRenewStep] = useState(1);
 
-  const filteredStudents = students.filter(s => 
-    s.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    s.cpf.includes(searchTerm)
+  const filteredStudents = students.filter(
+    (s) =>
+      s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      s.cpf.includes(searchTerm)
   );
 
   const handleOpenRenew = (student: Student) => {
@@ -35,21 +33,28 @@ export function Alunos() {
     setDeleteModalOpen(true);
   };
 
-  const handleConfirmRenew = () => {
+  // Step 1: advance to confirmation; Step 2: perform renewal
+  const handleRenewAction = async () => {
+    if (renewStep === 1) {
+      setRenewStep(2);
+      return;
+    }
     if (selectedStudent) {
-      renewStudent(selectedStudent.id, paymentMethod);
+      await renewStudent(selectedStudent.id, paymentMethod);
       setRenewModalOpen(false);
     }
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (selectedStudent) {
-      deleteStudent(selectedStudent.id);
+      await deleteStudent(selectedStudent.id);
+      setDeleteModalOpen(false);
     }
   };
 
   return (
     <div className="space-y-6">
+      {/* Search bar */}
       <div className="flex items-center bg-gray-50 border border-gray-200 rounded-md px-3 py-2 max-w-md">
         <Search className="text-gray-400 mr-2" size={20} />
         <input
@@ -61,29 +66,46 @@ export function Alunos() {
         />
       </div>
 
+      {/* Student cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {filteredStudents.map(student => (
-          <div key={student.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col sm:flex-row justify-between gap-4">
+        {filteredStudents.map((student) => (
+          <div
+            key={student.id}
+            className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col sm:flex-row justify-between gap-4"
+          >
             <div className="space-y-2">
               <div className="flex items-center gap-3">
                 <h3 className="font-bold text-gray-900 text-lg">{student.name}</h3>
-                <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${
-                  student.status === 'Em Dia' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                }`}>
+                <span
+                  className={`px-2 py-0.5 text-xs font-semibold rounded-full ${
+                    student.status === 'Em Dia'
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-red-100 text-red-800'
+                  }`}
+                >
                   {student.status}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                <div className="text-gray-500">ID: <span className="text-black">{student.id.split('-')[0]}</span></div>
-                <div className="text-gray-500">CPF: <span className="text-black">{student.cpf}</span></div>
-                <div className="text-gray-500">Tel: <span className="text-black">{student.phone}</span></div>
-                <div className="text-gray-500">Matrícula: <span className="text-black">{formatDateBr(student.enrollmentDate)}</span></div>
+                <div className="text-gray-500">
+                  ID: <span className="text-black">{student.id.split('-')[0]}</span>
+                </div>
+                <div className="text-gray-500">
+                  CPF: <span className="text-black">{student.cpf}</span>
+                </div>
+                <div className="text-gray-500">
+                  Tel: <span className="text-black">{student.phone}</span>
+                </div>
+                <div className="text-gray-500">
+                  Matrícula: <span className="text-black">{formatDateBr(student.enrollmentDate)}</span>
+                </div>
                 <div className="text-gray-500 col-span-2 mt-1">
-                  Vencimento: <span className="text-black font-medium">{formatDateBr(student.dueDate)}</span>
+                  Vencimento:{' '}
+                  <span className="text-black font-medium">{formatDateBr(student.dueDate)}</span>
                 </div>
               </div>
             </div>
-            
+
             <div className="flex sm:flex-col justify-end gap-2 shrink-0">
               <button
                 onClick={() => handleOpenRenew(student)}
@@ -109,14 +131,21 @@ export function Alunos() {
         )}
       </div>
 
-      {/* Renew Flow Modal */}
+      {/* Renew Modal (2-step) */}
       {renewModalOpen && selectedStudent && (
         <Modal
           isOpen={renewModalOpen}
-          onClose={() => setRenewModalOpen(false)}
-          onConfirm={renewStep === 1 ? () => setRenewStep(2) : handleConfirmRenew}
-          title={renewStep === 1 ? `Renovar Assinatura: ${selectedStudent.name}` : "Confirmar Renovação"}
-          confirmText={renewStep === 1 ? "Avançar" : "Confirmar"}
+          onClose={() => {
+            setRenewModalOpen(false);
+            setRenewStep(1);
+          }}
+          onConfirm={handleRenewAction}
+          title={
+            renewStep === 1
+              ? `Renovar: ${selectedStudent.name}`
+              : 'Confirmar Renovação'
+          }
+          confirmText={renewStep === 1 ? 'Avançar' : 'Confirmar'}
         >
           {renewStep === 1 ? (
             <div className="space-y-4">
@@ -130,8 +159,8 @@ export function Alunos() {
                 <label className="block text-sm font-medium text-gray-700">Forma de Pagamento</label>
                 <select
                   value={paymentMethod}
-                  onChange={e => setPaymentMethod(e.target.value as PaymentMethod)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none bg-white"
+                  onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none bg-white text-black"
                 >
                   <option value="💠 Pix">💠 Pix</option>
                   <option value="💵 Dinheiro">💵 Dinheiro</option>
@@ -142,13 +171,14 @@ export function Alunos() {
             </div>
           ) : (
             <p>
-              Tem certeza que deseja renovar a assinatura de <strong>{selectedStudent.name}</strong> no Plano Mensal – R$ 100,00?
+              Tem certeza que deseja renovar a assinatura de{' '}
+              <strong>{selectedStudent.name}</strong> no Plano Mensal – R$ 100,00?
             </p>
           )}
         </Modal>
       )}
 
-      {/* Delete Student Modal */}
+      {/* Delete Modal */}
       <Modal
         isOpen={deleteModalOpen}
         onClose={() => setDeleteModalOpen(false)}
@@ -156,8 +186,13 @@ export function Alunos() {
         title="Excluir Aluno"
         confirmText="Sim, Excluir"
       >
-        <p>Tem certeza que deseja apagar o registro de <strong>{selectedStudent?.name}</strong>?</p>
-        <p className="text-sm text-red-600 mt-2">Esta ação removerá todo o histórico de pagamentos deste aluno.</p>
+        <p>
+          Tem certeza que deseja apagar o registro de{' '}
+          <strong>{selectedStudent?.name}</strong>?
+        </p>
+        <p className="text-sm text-red-600 mt-2">
+          Esta ação removerá todo o histórico de pagamentos deste aluno.
+        </p>
       </Modal>
     </div>
   );

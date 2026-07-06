@@ -9,47 +9,47 @@ export function MenuPrincipal() {
   const { students, addStudent } = useData();
 
   const totalAlunos = students.length;
-  const emDia = students.filter(s => s.status === 'Em Dia').length;
-  const atrasados = students.filter(s => s.status === 'Atrasado').length;
+  const emDia = students.filter((s) => s.status === 'Em Dia').length;
+  const atrasados = students.filter((s) => s.status === 'Atrasado').length;
 
   const [formData, setFormData] = useState({
     name: '',
     cpf: '',
     phone: '',
     enrollmentDate: getTodayISO(),
-    paymentMethod: '💠 Pix' as PaymentMethod
+    paymentMethod: '💠 Pix' as PaymentMethod,
   });
 
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.cpf || !formData.phone || !formData.enrollmentDate) {
-      return;
-    }
+    if (!formData.name || !formData.cpf || !formData.phone || !formData.enrollmentDate) return;
     setIsConfirmModalOpen(true);
   };
 
-  const handleConfirmAdd = () => {
-    addStudent({
+  const handleConfirmAdd = async () => {
+    await addStudent({
       name: formData.name,
       cpf: formData.cpf,
       phone: formData.phone,
       enrollmentDate: formData.enrollmentDate,
-      plan: "Plano Mensal – R$ 100,00",
-      paymentMethod: formData.paymentMethod
+      plan: 'Plano Mensal – R$ 100,00',
+      paymentMethod: formData.paymentMethod,
     });
     setFormData({
       name: '',
       cpf: '',
       phone: '',
       enrollmentDate: getTodayISO(),
-      paymentMethod: '💠 Pix'
+      paymentMethod: '💠 Pix',
     });
+    setIsConfirmModalOpen(false);
   };
 
   return (
     <div className="space-y-6">
+      {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
           <div className="w-12 h-12 rounded-full bg-[#5A0B13] flex items-center justify-center shrink-0">
@@ -60,7 +60,7 @@ export function MenuPrincipal() {
             <p className="text-3xl font-bold text-black">{totalAlunos}</p>
           </div>
         </div>
-        
+
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
           <div className="w-12 h-12 rounded-full bg-[#5A0B13] flex items-center justify-center shrink-0">
             <CheckCircle className="text-white" size={24} />
@@ -82,11 +82,12 @@ export function MenuPrincipal() {
         </div>
       </div>
 
+      {/* Registration Form */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-100">
           <h2 className="text-lg font-bold text-gray-900">Cadastrar Novo Aluno</h2>
         </div>
-        
+
         <form onSubmit={handleSubmit} className="p-6 bg-gray-50">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div className="space-y-2">
@@ -95,44 +96,44 @@ export function MenuPrincipal() {
                 type="text"
                 required
                 value={formData.name}
-                onChange={e => setFormData({...formData, name: e.target.value})}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none"
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none text-black bg-white"
                 placeholder="Ex: João da Silva"
               />
             </div>
-            
+
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">CPF</label>
               <input
                 type="text"
                 required
                 value={formData.cpf}
-                onChange={e => setFormData({...formData, cpf: e.target.value})}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none"
+                onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none text-black bg-white"
                 placeholder="000.000.000-00"
               />
             </div>
-            
+
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Telefone</label>
               <input
                 type="text"
                 required
                 value={formData.phone}
-                onChange={e => setFormData({...formData, phone: e.target.value})}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none"
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none text-black bg-white"
                 placeholder="(00) 00000-0000"
               />
             </div>
-            
+
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Data de Matrícula</label>
               <input
                 type="date"
                 required
                 value={formData.enrollmentDate}
-                onChange={e => setFormData({...formData, enrollmentDate: e.target.value})}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none text-black"
+                onChange={(e) => setFormData({ ...formData, enrollmentDate: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none text-black bg-white"
               />
             </div>
 
@@ -147,8 +148,8 @@ export function MenuPrincipal() {
               <label className="block text-sm font-medium text-gray-700">Forma de Pagamento</label>
               <select
                 value={formData.paymentMethod}
-                onChange={e => setFormData({...formData, paymentMethod: e.target.value as PaymentMethod})}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none bg-white"
+                onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as PaymentMethod })}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#5A0B13] focus:border-[#5A0B13] outline-none bg-white text-black"
               >
                 <option value="💠 Pix">💠 Pix</option>
                 <option value="💵 Dinheiro">💵 Dinheiro</option>
@@ -157,7 +158,7 @@ export function MenuPrincipal() {
               </select>
             </div>
           </div>
-          
+
           <button
             type="submit"
             className="w-full md:w-auto px-6 py-2.5 bg-[#5A0B13] text-white font-medium rounded-md hover:bg-[#4a0910] transition-colors"
@@ -173,7 +174,9 @@ export function MenuPrincipal() {
         onConfirm={handleConfirmAdd}
         title="Confirmar Cadastro"
       >
-        <p>Deseja finalizar o cadastro de <strong>{formData.name}</strong>?</p>
+        <p>
+          Deseja finalizar o cadastro de <strong>{formData.name}</strong>?
+        </p>
       </Modal>
     </div>
   );

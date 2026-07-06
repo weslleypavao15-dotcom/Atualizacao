@@ -66,9 +66,10 @@ export function Financeiro() {
     setDeleteModalOpen(true);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (transactionToDelete) {
-      deleteTransaction(transactionToDelete);
+      await deleteTransaction(transactionToDelete);
+      setDeleteModalOpen(false);
     }
   };
 
