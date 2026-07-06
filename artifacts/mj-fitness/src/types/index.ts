@@ -6,18 +6,17 @@ export type Student = {
   cpf: string;
   phone: string;
   plan: "Plano Mensal – R$ 100,00";
-  paymentMethod: PaymentMethod;
-  enrollmentDate: string; // ISO date YYYY-MM-DD
-  dueDate: string; // ISO date YYYY-MM-DD
+  enrollmentDate: string; // ISO date YYYY-MM-DD  →  data_matricula no Supabase
+  dueDate: string;        // ISO date YYYY-MM-DD  →  data_vencimento no Supabase
   status: "Em Dia" | "Atrasado";
+  // paymentMethod não existe na tabela students; fica exclusivamente em transactions
 };
 
 export type Transaction = {
   id: string;
-  studentId: string;
-  studentName: string;
-  amount: 100;
-  paymentMethod: PaymentMethod;
-  date: string; // ISO date YYYY-MM-DD
-  description: string;
+  studentId: string;      // student_id no Supabase
+  studentName: string;    // student_name no Supabase
+  amount: number;         // valor no Supabase
+  paymentMethod: PaymentMethod; // forma_pagamento no Supabase
+  date: string;           // data_pagamento no Supabase (ISO YYYY-MM-DD)
 };

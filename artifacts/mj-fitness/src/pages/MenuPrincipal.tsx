@@ -29,14 +29,16 @@ export function MenuPrincipal() {
   };
 
   const handleConfirmAdd = async () => {
-    await addStudent({
-      name: formData.name,
-      cpf: formData.cpf,
-      phone: formData.phone,
-      enrollmentDate: formData.enrollmentDate,
-      plan: 'Plano Mensal – R$ 100,00',
-      paymentMethod: formData.paymentMethod,
-    });
+    await addStudent(
+      {
+        name: formData.name,
+        cpf: formData.cpf,
+        phone: formData.phone,
+        enrollmentDate: formData.enrollmentDate,
+        plan: 'Plano Mensal – R$ 100,00',
+      },
+      formData.paymentMethod
+    );
     setFormData({
       name: '',
       cpf: '',

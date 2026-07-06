@@ -23,7 +23,7 @@ export function Alunos() {
 
   const handleOpenRenew = (student: Student) => {
     setSelectedStudent(student);
-    setPaymentMethod(student.paymentMethod);
+    setPaymentMethod('💠 Pix');
     setRenewStep(1);
     setRenewModalOpen(true);
   };

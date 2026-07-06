@@ -5,9 +5,6 @@ import { Alunos } from './pages/Alunos';
 import { Financeiro } from './pages/Financeiro';
 import { ToastContainer } from './components/Toast';
 
-// DIAGNÓSTICO TEMPORÁRIO – remover após identificar o problema
-alert('URL do Banco: ' + import.meta.env.VITE_SUPABASE_URL);
-
 function App() {
   const [currentView, setCurrentView] = useState<'home' | 'alunos' | 'financeiro'>('home');
   const [sidebarOpen, setSidebarOpen] = useState(false);
